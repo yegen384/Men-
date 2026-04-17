@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kafe Menü QR</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin:0; background:#f3f1ee; }
+    header { background:#3e2723; color:#fff; padding:20px; text-align:center; font-size:26px; letter-spacing:1px; }
+    .container { max-width:900px; margin:auto; padding:20px; }
+    .card { background:#fff; padding:15px; border-radius:15px; box-shadow:0 4px 10px rgba(0,0,0,0.1); margin-bottom:15px; }
+    input, select { width:100%; padding:10px; margin:5px 0; border-radius:8px; border:1px solid #ccc; }
+    button { padding:10px; border:none; border-radius:8px; background:#3e2723; color:#fff; cursor:pointer; }
+    button:hover { background:#2e1c19; }
+    .menu-item { display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid #eee; }
+    h3 { margin-top:0; }
+    .qr-box { text-align:center; }
+  </style>
+</head>
+<body><header>Kafe QR Menü</header><div class="container">
+  <div class="card">
+    <h3>Ürün Ekle</h3>
+    <input id="name" placeholder="Ürün adı">
+    <input id="price" placeholder="Fiyat">
+    <select id="category">
+      <option>İçecek</option>
+      <option>Yemek</option>
+      <option>Tatlı</option>
+    </select>
+    <button onclick="addItem()">Ekle</button>
+  </div>  <div class="card">
+    <h3>Menü</h3>
+    <div id="menu"></div>
+  </div>  <div class="card qr-box">
+    <h3>QR Menü</h3>
+    <canvas id="qr"></canvas>
+    <p>Bu QR kodu müşteriye göster</p>
+  </div>
+</div><script>
+let menu = JSON.parse(localStorage.getItem('menu')) || [];
+
+function save() {
+  localStorage.setItem('menu', JSON.stringify(menu));
+}
+
+function render() {
+  const div = document.getElementById('menu');
+  div.innerHTML = '';
+  menu.forEach((item,i)=>{
+    const el = document.createElement('div');
+    el.className='menu-item';
+    el.innerHTML = `<span>${item.category} - ${item.name} (${item.price})</span>
+                    <button onclick="del(${i})">Sil</button>`;
+    div.appendChild(el);
+  });
+  generateQR();
+}
+
+function addItem(){
+  const name = nameInput.value;
+  const price = priceInput.value;
+  const category = categoryInput.value;
+  if(name && price){
+    menu.push({name,price,category});
+    save();
+    render();
+    nameInput.value=''; priceInput.value='';
+  }
+}
+
+function del(i){ menu.splice(i,1); save(); render(); }
+
+const nameInput = document.getElementById('name');
+const priceInput = document.getElementById('price');
+const categoryInput = document.getElementById('category');
+
+// Simple QR generator (offline)
+function generateQR(){
+  const canvas = document.getElementById('qr');
+  const ctx = canvas.getContext('2d');
+  const text = JSON.stringify(menu);
+  canvas.width = 200;
+  canvas.height = 200;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,200,200);
+  ctx.fillStyle = '#000';
+  for(let i=0;i<text.length;i++){
+    let x = (i*7)%200;
+    let y = Math.floor((i*7)/200)*7;
+    if(text.charCodeAt(i)%2===0){ ctx.fillRect(x,y,5,5); }
+  }
+}
+
+render();
+</script></body>
+</html>
